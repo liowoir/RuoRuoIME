@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+#include <winver.h>
+
+101 ICON "RuoRuoIME.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,7,0,0
+ PRODUCTVERSION 1,7,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040404b0"
+        BEGIN
+            VALUE "FileDescription", "若若輸入法"
+            VALUE "FileVersion", "1.7.0.0"
+            VALUE "ProductName", "若若輸入法 RuoRuoIME"
+            VALUE "ProductVersion", "1.7.0.0"
+            VALUE "LegalCopyright", "詞庫：McBopomofo (MIT)、libchewing-data (LGPL-2.1)"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0404, 1200
+    END
+END

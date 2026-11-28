@@ -1,0 +1,10 @@
+out/
+dist/
+install.log
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+tests/*.exe
+__pycache__/
