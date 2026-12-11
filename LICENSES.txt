@@ -31,3 +31,5 @@ SOFTWARE.
 
 3. OpenCC (https://github.com/BYVoid/OpenCC) — Apache License 2.0
    繁簡轉換表 data/ts.txt 由 TSCharacters.txt、TSPhrases.txt 產生（tools/build_ts.py）。
+
+完整授權條文在 licenses 資料夾：MIT-McBopomofo.txt、LGPL-2.1.txt、Apache-2.0.txt。

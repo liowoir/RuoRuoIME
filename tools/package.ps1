@@ -15,7 +15,8 @@ $files = @(
     'out\x64\RuoRuoIME.dll', 'out\x64\RuoRuoSettings.exe', 'out\x86\RuoRuoIME.dll',
     'data\ruoruo.dict', 'data\ts.txt',
     'install.ps1', '安裝.bat', '移除.bat', '檢查版本.bat', 'tools\check_version.ps1',
-    'LICENSES.txt', 'README.md'
+    'LICENSES.txt', 'README.md',
+    'licenses\MIT-McBopomofo.txt', 'licenses\LGPL-2.1.txt', 'licenses\Apache-2.0.txt'
 )
 foreach ($f in $files) {
     $src = Join-Path $root $f
