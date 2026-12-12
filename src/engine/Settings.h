@@ -22,6 +22,7 @@ struct Settings {
     bool learn = true;
     std::wstring repairHotkey = L"Ctrl+Alt+R";  // 修復快捷鍵（重新整理輸入法狀態）
     std::wstring settingsHotkey = L"Ctrl+Alt+S";  // 開啟設定程式
+    bool autoUpdate = true;        // 每天到 GitHub 檢查新版（設定程式的排程工作在用）
 
     bool Load(const std::wstring& path);
     bool Save(const std::wstring& path) const;

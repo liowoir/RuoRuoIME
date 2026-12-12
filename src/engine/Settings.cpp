@@ -51,6 +51,7 @@ bool Settings::Load(const std::wstring& path) {
         else if (k == L"autoBracket") autoBracket = b;
         else if (k == L"rememberHistory") rememberHistory = b;
         else if (k == L"longPhraseHint") longPhraseHint = b;
+        else if (k == L"autoUpdate") autoUpdate = b;
         else if (k == L"maxReadings") maxReadings = std::clamp(n, 8, 60);
         else if (k == L"repairHotkey") {
             unsigned vk, mods;
@@ -77,6 +78,7 @@ bool Settings::Save(const std::wstring& path) const {
     s += L"maxReadings=" + std::to_wstring(maxReadings) + L"\n";
     s += L"repairHotkey=" + repairHotkey + L"\n";
     s += L"settingsHotkey=" + settingsHotkey + L"\n";
+    s += L"autoUpdate=" + std::to_wstring(autoUpdate ? 1 : 0) + L"\n";
     int n = WideCharToMultiByte(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0, nullptr, nullptr);
     std::string u(n, '\0');
     WideCharToMultiByte(CP_UTF8, 0, s.data(), (int)s.size(), u.data(), n, nullptr, nullptr);

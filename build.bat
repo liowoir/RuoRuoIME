@@ -31,8 +31,8 @@ if exist "%ROOT%src\tsf\TextService.cpp" (
 )
 if "%ARCH%"=="x64" (
   echo [%ARCH%] RuoRuoSettings.exe
-  cl %CFLAGS% /Fo"%OUT%\obj\\" /Fd"%OUT%\obj\settings.pdb" /Fe"%OUT%\RuoRuoSettings.exe" %ROOT%src\settings\main.cpp %ROOT%src\engine\Settings.cpp %ROOT%src\engine\UserModel.cpp %ROOT%src\engine\UserFiles.cpp "%OUT%\obj\RuoRuoIME.res" ^
-    /link /DEBUG /OPT:REF /SUBSYSTEM:WINDOWS user32.lib gdi32.lib shell32.lib comctl32.lib ole32.lib uxtheme.lib gdiplus.lib || exit /b 1
+  cl %CFLAGS% /Fo"%OUT%\obj\\" /Fd"%OUT%\obj\settings.pdb" /Fe"%OUT%\RuoRuoSettings.exe" %ROOT%src\settings\main.cpp %ROOT%src\settings\Update.cpp %ROOT%src\engine\Settings.cpp %ROOT%src\engine\UserModel.cpp %ROOT%src\engine\UserFiles.cpp "%OUT%\obj\RuoRuoIME.res" ^
+    /link /DEBUG /OPT:REF /SUBSYSTEM:WINDOWS user32.lib gdi32.lib shell32.lib comctl32.lib ole32.lib uxtheme.lib gdiplus.lib winhttp.lib bcrypt.lib || exit /b 1
 )
 copy /y "%ROOT%data\ruoruo.dict" "%OUT%\" >nul
 copy /y "%ROOT%data\ts.txt" "%OUT%\" >nul

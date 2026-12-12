@@ -15,6 +15,7 @@
 #include "../engine/Settings.h"
 #include "../engine/UserFiles.h"
 #include "../engine/UserModel.h"
+#include "Update.h"
 
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
@@ -23,7 +24,7 @@ namespace {
 enum Id {
     kTab = 100,
     // 一般
-    kLayout = 110, kFontSize, kVertical, kTheme, kPageSize, kSpace, kAutoBracket, kHistory, kLongHint, kRepairKey, kSettingsKey,
+    kLayout = 110, kFontSize, kVertical, kTheme, kPageSize, kSpace, kAutoBracket, kHistory, kLongHint, kRepairKey, kSettingsKey, kAutoUpdate, kCheckUpdate,
     // 文字範本
     kTplList = 200, kTplCode, kTplTitle, kTplText, kTplAdd, kTplUpdate, kTplDelete, kTplUp, kTplDown, kTplNew,
     // 符號表
@@ -271,6 +272,9 @@ void BuildGeneral() {
     Check(P, kHistory, lx, y, 500, L"記錄打過的句子（記憶快打、長句聯想要用）", g_cfg.rememberHistory);
     y += 30;
     Check(P, kLongHint, lx, y, 500, L"打字時顯示長句聯想提示", g_cfg.longPhraseHint);
+    y += 30;
+    Check(P, kAutoUpdate, lx, y, 500, L"自動檢查更新（每天到 GitHub 看一次，有新版會在右下角通知）", g_cfg.autoUpdate);
+    Button(P, L"立即檢查更新", 560, y - 3, 150, kCheckUpdate);
 }
 
 bool CollectGeneral() {
@@ -283,6 +287,7 @@ bool CollectGeneral() {
     g_cfg.autoBracket = Checked(kAutoBracket);
     g_cfg.rememberHistory = Checked(kHistory);
     g_cfg.longPhraseHint = Checked(kLongHint);
+    g_cfg.autoUpdate = Checked(kAutoUpdate);
     auto readHotkey = [](int id, const wchar_t* name, std::wstring& out) {
         WORD hk = (WORD)SendMessageW(Item(id), HKM_GETHOTKEY, 0, 0);
         BYTE hm = HIBYTE(hk);
@@ -894,7 +899,8 @@ void BuildAbout() {
         L"【切換】\r\n"
         L"Shift　中／英　　Shift+空白　全形／半形　　Ctrl+Alt+G　繁／簡輸出\r\n"
         L"修復快捷鍵（目前 " + g_cfg.repairHotkey + L"）　輸入法沒反應時按，會重設狀態\r\n"
-        L"開啟設定（目前 " + g_cfg.settingsHotkey + L"）　或在工作列的「中/英」按右鍵\r\n\r\n"
+        L"開啟設定（目前 " + g_cfg.settingsHotkey + L"）　或在工作列的「中/英」按右鍵\r\n"
+        L"更新：每天自動到 GitHub（liowoir/RuoRuoIME）檢查新版，可在「一般設定」關閉\r\n\r\n"
         L"【選字】\r\n"
         L"↓ 或空白　候選字（候選窗裡按 Del 刪掉學錯的詞）　　↑　近音字\r\n"
         L"←→ Home End　在組字區移動，回頭改字\r\n\r\n"
@@ -984,6 +990,24 @@ bool AnyDirty() {
 
 // ================================================================== 視窗
 
+// 「立即檢查更新」：不管有沒有略過那個版本都顯示
+void CheckUpdateNow() {
+    HCURSOR old = SetCursor(LoadCursor(nullptr, IDC_WAIT));
+    rr::upd::ReleaseInfo rel;
+    std::wstring err;
+    bool ok = rr::upd::FetchLatest(rel, err);
+    SetCursor(old);
+    if (!ok) {
+        MessageBoxW(g_main, (L"檢查更新失敗：" + err).c_str(), L"若若輸入法更新", MB_ICONWARNING);
+        return;
+    }
+    if (!rr::upd::IsNewer(rel, RUORUO_VERSION)) {
+        MessageBoxW(g_main, L"已經是最新版（" RUORUO_VERSION L"）。", L"若若輸入法更新", MB_ICONINFORMATION);
+        return;
+    }
+    rr::upd::ShowUpdateDialog(g_main, rel, g_dir, false);
+}
+
 void ShowPage(int page) {
     g_curPage = page;
     for (int p = 0; p < kPages; ++p)
@@ -1054,6 +1078,7 @@ LRESULT CALLBACK WndProc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
             else if (id >= 400 && id < 500) OnPhraseCommand(id, code);
             else if (id >= 500 && id < 600 && code == BN_CLICKED) OnLearningCommand(id);
             else if (id == kAboutFolder) OnLearningCommand(kLrnFolder);
+            else if (id == kCheckUpdate && code == BN_CLICKED) CheckUpdateNow();
             else if (id == kSave) {
                 if (SaveAll()) MessageBoxW(w, L"已儲存。", L"若若輸入法設定", MB_ICONINFORMATION);
             } else if (id == kClose) {
@@ -1259,6 +1284,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
         DestroyWindow(w);
         return 0;
     }
+    // 背景檢查更新（排程工作）：要在「只開一個設定視窗」之前處理，設定視窗開著時也要能檢查
+    if (argc >= 2 && wcscmp(argv[1], L"--check-update") == 0) return rr::upd::RunBackgroundCheck(inst, UserDir());
+    if (argc >= 4 && wcscmp(argv[1], L"--update-selftest") == 0) return rr::upd::RunSelfTest(argv[2], argv[3]);
     // 只開一個設定視窗
     HANDLE mutex = CreateMutexW(nullptr, TRUE, L"RuoRuoIME.Settings");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {

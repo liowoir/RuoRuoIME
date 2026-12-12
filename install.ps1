@@ -37,6 +37,26 @@ function Remove-OldFiles($dir) {
     }
 }
 
+# 自動檢查更新：每個使用者登入後、以及每天中午，執行 RuoRuoSettings.exe --check-update
+# （程式會看設定裡的「自動檢查更新」，關掉就直接結束）
+$taskName = '若若輸入法 檢查更新'
+function Register-UpdateTask($exe) {
+    $action = New-ScheduledTaskAction -Execute $exe -Argument '--check-update'
+    $logon = New-ScheduledTaskTrigger -AtLogOn
+    $logon.Delay = 'PT3M'
+    $daily = New-ScheduledTaskTrigger -Daily -At '12:30'
+    $principal = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Limited
+    $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 13)
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $logon, $daily -Principal $principal `
+        -Settings $set -Description '到 GitHub（liowoir/RuoRuoIME）檢查若若輸入法有沒有新版，有的話在右下角通知。' -Force | Out-Null
+}
+function Unregister-UpdateTask {
+    if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
+    }
+}
+
 function Set-LanguageList([bool]$add) {
     $list = Get-WinUserLanguageList
     $zh = $list | Where-Object { $_.LanguageTag -eq 'zh-Hant-TW' }
@@ -54,6 +74,7 @@ try {
     if ($Uninstall) {
         if (-not $NoLanguageList) { Set-LanguageList $false }
         if (Test-Path $shortcut) { Remove-Item $shortcut -Force }
+        try { Unregister-UpdateTask } catch { Write-Host ("移除更新檢查排程失敗：" + $_) -ForegroundColor Yellow }
         foreach ($t in $targets) {
             $dll = Join-Path $t.Dir 'RuoRuoIME.dll'
             if (Test-Path $dll) { & $t.RegSvr /s /u $dll | Out-Null }
@@ -83,6 +104,8 @@ try {
         $sh.TargetPath = Join-Path $targets[0].Dir 'RuoRuoSettings.exe'
         $sh.Description = '若若輸入法設定'
         $sh.Save()
+        try { Register-UpdateTask (Join-Path $targets[0].Dir 'RuoRuoSettings.exe') }
+        catch { Write-Host ("建立更新檢查排程失敗（不影響打字）：" + $_) -ForegroundColor Yellow }
         if (-not $NoLanguageList) { Set-LanguageList $true }
         Write-Host '若若輸入法安裝完成！按 Win+空白鍵 切換到「若若輸入法」即可使用。' -ForegroundColor Green
         & (Join-Path $root 'tools\check_version.ps1')
